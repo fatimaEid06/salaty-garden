@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#7c9885" id="theme-color-meta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>حديقة صلاتي</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1 id="app-title">حديقة صلاتي</h1>
+        <span id="current-date" class="subtitle"></span>
+      </div>
+      <button id="toggle-period-btn" class="period-btn">بدء فترة العذر الشرعي</button>
+    </header>
+
+    <!-- التنقل بين التبويبات -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="home">الحديقة</button>
+      <button class="tab-btn" data-tab="archive">معرض الشهور</button>
+    </nav>
+
+    <!-- التبويب الأول: الحديقة / وضع الذكر -->
+    <main id="tab-home" class="tab-content active">
+
+      <!-- بطاقة حالة الصلاة (تختفي في وضع العذر الشرعي) -->
+      <section id="prayer-section" class="card prayer-status-card">
+        <div class="prayer-header">
+          <div>
+            <span class="label">الصلاة الحالية</span>
+            <h2 id="current-prayer-name">--</h2>
+          </div>
+          <div class="countdown-box">
+            <span class="label" id="countdown-label">المتبقي للصلاة القادمة</span>
+            <div id="countdown-timer" class="timer">00:00:00</div>
+          </div>
+        </div>
+
+        <button id="open-oath-btn" class="primary-btn full-width hidden">
+          أديت صلاة <span id="btn-prayer-name"></span>
+        </button>
+
+        <div id="prayer-done-badge" class="done-badge hidden">
+          <span>✓</span> تقبل الله طاعتك، تمت زراعة وردة هذه الصلاة
+        </div>
+      </section>
+
+      <!-- جدول مواقيت اليوم -->
+      <section id="schedule-section" class="card schedule-card">
+        <div class="schedule-grid" id="prayer-schedule">
+          <!-- يُملأ ديناميكياً بواسطة JS -->
+        </div>
+      </section>
+
+      <!-- بطاقة وضع العذر الشرعي (تظهر فقط عند تفعيله) -->
+      <section id="period-section" class="card period-card hidden">
+        <div class="period-icon">🌙</div>
+        <h2>وضع السكون والذكر</h2>
+        <p class="period-desc">
+          في فترة الراحة الشرعية، أجرُكِ موصولٌ بالذكر والدعاء. تم حفظ حديقتكِ السابقة في المعرض بأمان.
+        </p>
+
+        <div class="dhikr-box">
+          <div id="dhikr-text" class="dhikr-text">أستغفر الله العظيم وأتوب إليه</div>
+          <div class="tasbeeh-counter" id="tasbeeh-count">0</div>
+          <button id="tasbeeh-btn" class="secondary-btn full-width">اضغطي للذكر</button>
+          <button id="change-dhikr-btn" class="text-btn">تغيير الذكر ↻</button>
+        </div>
+      </section>
+
+      <!-- مساحة حديقة اليقين (SVG) -->
+      <section class="card garden-card">
+        <div class="garden-header">
+          <div>
+            <h3>حديقة اليقين</h3>
+            <span class="subtitle" id="garden-stats">0 صلاة • 0 يوم مكتمل</span>
+          </div>
+          <span class="badge" id="garden-start-date">بدأت اليوم</span>
+        </div>
+
+        <div class="garden-canvas-wrapper">
+          <svg id="garden-svg" viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f0f5f1"/>
+                <stop offset="100%" stop-color="#e2ece5"/>
+              </linearGradient>
+              <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8d6e63"/>
+                <stop offset="100%" stop-color="#6d4c41"/>
+              </linearGradient>
+              <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c9957a"/>
+                <stop offset="50%" stop-color="#d8a88f"/>
+                <stop offset="100%" stop-color="#b57f64"/>
+              </linearGradient>
+            </defs>
+
+            <!-- الخلفية -->
+            <rect width="360" height="280" rx="18" fill="url(#skyGrad)"/>
+            <!-- شمس هادئة (تزيد إشراقاً مع الأيام المكتملة) -->
+            <circle id="garden-sun" cx="305" cy="48" r="24" fill="#f7e2a0" opacity="0.35"/>
+
+            <!-- طبقة الفراشات والعناصر اليومية -->
+            <g id="garden-extras"></g>
+
+            <!-- طبقة النباتات والورود -->
+            <g id="garden-plants"></g>
+
+            <!-- الإصيص -->
+            <path d="M95,212 L265,212 L245,264 L115,264 Z" fill="url(#potGrad)"/>
+            <rect x="86" y="200" width="188" height="16" rx="6" fill="#be876c"/>
+            <ellipse cx="180" cy="204" rx="88" ry="11" fill="url(#soilGrad)"/>
+          </svg>
+        </div>
+        <p class="garden-hint">كل صلاة تؤدينها تُنبت وردة جديدة، وكل 5 صلوات تُضيف فراشة وإشراقاً.</p>
+      </section>
+    </main>
+
+    <!-- التبويب الثاني: معرض الشهور السابقة -->
+    <main id="tab-archive" class="tab-content">
+      <section class="card">
+        <h3>معرض الحدائق المكتملة</h3>
+        <p class="subtitle">كل دورة تُحفظ هنا لتشهد على التزامك وجمال صلتك بالله.</p>
+        <div id="archive-list" class="archive-list">
+          <!-- يُملأ ديناميكياً -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة الإقرار واليمين الغموس (Modal) -->
+  <div id="oath-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="warning-header">
+        <span class="warning-icon">⚠️</span>
+        <h3>تذكير قبل التأكيد</h3>
+      </div>
+
+      <p class="warning-text">
+        اليمين الغموس (الحلف الكاذب المتعمد) هي التي تغمس صاحبها في الإثم وهي أمانة ثقيلة بين العبد وربه. لا تكتبي الإقرار إلا وأنتِ قد أديتِ الصلاة فعلاً.
+      </p>
+
+      <div class="required-phrase-box">
+        <span class="label">اكتبي الجملة التالية حرفياً بيدك:</span>
+        <strong id="required-phrase"></strong>
+      </div>
+
+      <input
+        type="text"
+        id="oath-input"
+        class="oath-input"
+        placeholder="اكتبي الجملة هنا بدون نسخ أو لصق..."
+        onpaste="return false;"
+        ondrop="return false;"
+        oncopy="return false;"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+
+      <div class="modal-actions">
+        <button id="confirm-oath-btn" class="primary-btn" disabled>تأكيد وحفظ</button>
+        <button id="cancel-oath-btn" class="text-btn">رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد فترة العذر الشرعي -->
+  <div id="period-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="period-modal-title">بدء فترة العذر الشرعي</h3>
+      <p id="period-modal-desc" class="warning-text">
+        سيتم حفظ حديقتك الحالية فوراً في معرض الشهور، والتحول إلى وضع السكون والذكر حتى تنتهي الفترة. هل أنتِ متأكدة؟
+      </p>
+      <div class="modal-actions">
+        <button id="confirm-period-btn" class="primary-btn">نعم، متأكدة</button>
+        <button id="cancel-period-btn" class="text-btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار عائم بسيط -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

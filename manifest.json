@@ -1,0 +1,20 @@
+{
+  "name": "حديقة صلاتي",
+  "short_name": "حديقة صلاتي",
+  "description": "تطبيق أوفلاين للالتزام بالصلاة بطريقة جمالية وروحانية",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f5ef",
+  "theme_color": "#7c9885",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%237c9885'/%3E%3Ccircle cx='96' cy='72' r='16' fill='%23f7e2a0'/%3E%3Cpath d='M96 150 L96 92' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M96 122 Q68 120 66 96 Q88 94 96 116' fill='%23ffffff'/%3E%3Cpath d='M96 122 Q124 120 126 96 Q104 94 96 116' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
