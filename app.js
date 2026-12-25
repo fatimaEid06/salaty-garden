@@ -118,7 +118,7 @@ function defaultState() {
       totalPrayers: 0,
       completedDays: 0,
       flowers: [],
-      dailyLog: {} // { "YYYY-MM-DD": ["fajr", ...] }
+      dailyLog: {}
     },
     archive: []
   };
@@ -146,7 +146,6 @@ function getPrayerStatus(now = new Date()) {
   const times = calculatePrayerTimes(now);
   let active = "isha";
   let nextDate = null;
-  let nextLabel = "المتبقي للصلاة القادمة";
 
   for (let i = 0; i < PRAYER_KEYS.length; i++) {
     const k = PRAYER_KEYS[i];
@@ -163,12 +162,11 @@ function getPrayerStatus(now = new Date()) {
     nextDate = calculatePrayerTimes(tomorrow).fajr;
   }
 
-  // قبل الفجر يكون الوقت لصلاة العشاء
   if (now < times.fajr) {
     active = "isha";
   }
 
-  return { times, active, nextDate, nextLabel };
+  return { times, active, nextDate };
 }
 
 /* رسم حديقة اليقين (SVG) */
@@ -244,7 +242,7 @@ function addFlowerToGarden() {
   g.flowers.push({ x, y, height, sway, color });
 }
 
-/* تحديث الواجهة */
+/* تحديث الأرشيف */
 function renderArchive() {
   const list = document.getElementById("archive-list");
   if (!state.archive.length) {
@@ -273,6 +271,7 @@ function renderArchive() {
   }).join("");
 }
 
+/* تحديث الوقت والعداد فقط (بدون إعادة رسم الحديقة) */
 function updateUI() {
   const now = new Date();
   const todayKey = getTodayKey(now);
@@ -280,7 +279,6 @@ function updateUI() {
     weekday: "long", day: "numeric", month: "long"
   });
 
-  // تطبيق ثيم وضع العذر الشرعي
   document.body.classList.toggle("period-mode", state.isPeriodMode);
   document.getElementById("theme-color-meta").setAttribute(
     "content", state.isPeriodMode ? "#9381a8" : "#7c9885"
@@ -307,7 +305,6 @@ function updateUI() {
     document.getElementById("open-oath-btn").classList.toggle("hidden", isActiveDone);
     document.getElementById("prayer-done-badge").classList.toggle("hidden", !isActiveDone);
 
-    // جدول المواقيت
     const sched = document.getElementById("prayer-schedule");
     sched.innerHTML = PRAYER_KEYS.map((k) => {
       const done = doneToday.includes(k);
@@ -319,16 +316,12 @@ function updateUI() {
         </div>`;
     }).join("");
 
-    // تحديث العداد التنازلي
     const diff = Math.max(0, Math.floor((nextDate - now) / 1000));
     const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
     const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
     const ss = String(diff % 60).padStart(2, "0");
     document.getElementById("countdown-timer").textContent = `${hh}:${mm}:${ss}`;
   }
-
-  renderGarden();
-  renderArchive();
 }
 
 function showToast(msg) {
@@ -388,6 +381,7 @@ confirmOathBtn.addEventListener("click", () => {
       showToast("تقبل الله طاعتك، نبتت وردة جديدة في حديقتك 🌸");
     }
     saveState();
+    renderGarden();
   }
   oathModal.classList.add("hidden");
   updateUI();
@@ -414,7 +408,6 @@ document.getElementById("cancel-period-btn").addEventListener("click", () => {
 
 document.getElementById("confirm-period-btn").addEventListener("click", () => {
   if (!state.isPeriodMode) {
-    // حفظ الحديقة الحالية في الأرشيف
     state.archive.push({
       startDate: state.currentGarden.startDate,
       endDate: getTodayKey(),
@@ -438,6 +431,8 @@ document.getElementById("confirm-period-btn").addEventListener("click", () => {
   }
   saveState();
   periodModal.classList.add("hidden");
+  renderGarden();
+  renderArchive();
   updateUI();
 });
 
@@ -462,5 +457,8 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+/* التشغيل الأولي */
 updateUI();
+renderGarden();
+renderArchive();
 setInterval(updateUI, 1000);
